@@ -1,44 +1,66 @@
-# KARATE ELITE — Android Kumite Scoreboard
+![Z-Score Karate Scoreboard](assets/z-score-banner.webp)
 
-A lightweight, offline-first, landscape scoreboard for karate kumite. Built with Flutter. English UI, dark broadcast-inspired styling, AKA red / AO blue.
+# Z-Score | Karate Scoreboard
+
+**Score · Precision · Control**
+
+A modern Flutter-based Android scoreboard designed for Karate Kumite matches, training sessions, and clubs.
 
 ## Features
-- Landscape-first immersive Android interface
-- Manual start/pause/resume clock with configurable 1:00, 1:30, 2:00, 3:00 or 4:00 rounds
-- One-tap +1 / +2 / +3 scoring for either competitor
-- Simple penalty control (+1 to the opponent)
-- Automatic match end at an 8-point lead or when the clock reaches zero
-- Undo recent scoring/clock actions
-- Athlete names and local match history (saved on the device)
-- Reset clock, reset match, end match, and match-complete dialog
-- GitHub Actions workflow builds a release APK and stores it as an artifact
 
-> This is a customizable training/club scoreboard, not an official WKF scoring or refereeing system. Confirm competition rules and penalty semantics with the event's rule set before live competition use.
+- Real-time match timer with start, pause, and resume controls
+- AKA (Red) and AO (Blue) scoring panels
+- Quick scoring controls (+1, +2, +3)
+- Penalty management
+- Match history and athlete names
+- Undo recent actions
+- Match reset and match completion controls
+- Digitally signed Android release builds
 
-## Build APK using GitHub Actions
-1. Create a new GitHub repository, for example `karate-scoreboard`.
-2. Extract this ZIP and upload **the contents of this folder** to the repository root (so `pubspec.yaml`, `lib/`, and `.github/` are at the root).
-3. Commit and push to `main` (or `master`).
-4. Open the repository's **Actions** tab and select **Build Android APK**.
-5. Open the newest successful run. Under **Artifacts**, download `karate-elite-release-apk`.
-6. Extract the artifact ZIP to get `app-release.apk`.
+## Download
 
-You can also run the workflow manually from **Actions → Build Android APK → Run workflow**.
+**Latest version: v1.0.1**
 
-## Local development
-Install Flutter stable and Android SDK, then run:
+| File | Description |
+|---|---|
+| [Download APK](https://github.com/lasthope2007/karate-scoreboard/releases/download/v1.0.1/app-release.apk) | Install directly on Android |
+| [Download AAB](https://github.com/lasthope2007/karate-scoreboard/releases/download/v1.0.1/app-release.aab) | Android App Bundle |
+
+[View all releases](https://github.com/lasthope2007/karate-scoreboard/releases)
+
+## Technology
+
+- Flutter
+- Dart
+- GitHub Actions
+- Android APK / AAB
+
+## Development
+
+Install Flutter stable and Android SDK.
 
 ```bash
-flutter create --platforms=android --org com.karateelite .
 flutter pub get
 flutter test
 flutter run
 ```
 
-To build locally:
+Build an Android APK:
 
 ```bash
 flutter build apk --release
 ```
 
-APK output: `build/app/outputs/flutter-apk/app-release.apk`.
+## Important Notice
+
+Z-Score is a customizable scoreboard for training and club use. It is not an official WKF scoring or refereeing system. Always verify competition rules before using it in official events.
+
+## License
+
+See the repository for licensing information.
+
+---
+
+<p align="center">
+  <b>Z-Score — Take Control of Your Match.</b>
+</p>
