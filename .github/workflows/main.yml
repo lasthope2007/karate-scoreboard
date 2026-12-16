@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK and AAB
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Signed Release APK
+    name: Build Signed Release APK and AAB
     runs-on: ubuntu-latest
 
     steps:
@@ -68,11 +68,11 @@ jobs:
 
       - name: Install stable Android NDK
         run: |
-          sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "27.0.12077973"/' android/app/build.gradle.kts
+          sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "28.2.13676358"/' android/app/build.gradle.kts
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           for attempt in 1 2 3; do
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" && break
-            rm -rf "$ANDROID_HOME/ndk/27.0.12077973"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" && break
+            rm -rf "$ANDROID_HOME/ndk/28.2.13676358"
             if [ "$attempt" -eq 3 ]; then exit 1; fi
             sleep 5
           done
@@ -94,6 +94,13 @@ jobs:
           done
 
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/zscore-release.jks
+          if [ ! -s android/app/zscore-release.jks ]; then
+            echo "::error::Decoded keystore is empty"
+            exit 1
+          fi
+          keytool -list -keystore android/app/zscore-release.jks -storetype JKS -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "Release keystore format, password, and alias validated."
+
           cat > android/key.properties <<EOF
           storePassword=$ANDROID_KEYSTORE_PASSWORD
           keyPassword=$ANDROID_KEY_PASSWORD
@@ -133,6 +140,7 @@ jobs:
                       keyPassword = keystoreProperties["keyPassword"] as String
                       storeFile = file(keystoreProperties["storeFile"] as String)
                       storePassword = keystoreProperties["storePassword"] as String
+                      storeType = "JKS"
                   }
               }
 
@@ -172,15 +180,27 @@ jobs:
       - name: Build APK
         run: flutter build apk --release
 
+      - name: Build AAB
+        run: flutter build appbundle --release
+
       - name: Verify APK signature
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
-          test -f "$APK"
+          test -s "$APK"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --verbose "$APK"
 
-      - name: Upload APK
+      - name: Verify AAB signature
+        run: |
+          AAB="build/app/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          jarsigner -verify -verbose -certs "$AAB" >/dev/null
+          echo "AAB signature verified."
+
+      - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: z-score-signed-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: z-score-android-release
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
